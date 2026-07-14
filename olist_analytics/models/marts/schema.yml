@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "Una fila por cliente unico."
+    columns:
+      - name: customer_id
+        description: "Identificador unico de cliente por orden."
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_products
+    description: "Catalogo de productos con categoria traducida a ingles."
+    columns:
+      - name: product_id
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_sellers
+    description: "Catalogo de vendedores."
+    columns:
+      - name: seller_id
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_orders
+    description: "Una fila por orden, con metricas agregadas de items, pagos y entrega,"
+    columns:
+      - name: order_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+
+  - name: fct_order_items
+    description: "Una fila por item vendido dentro de una orden."
+    columns:
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+      - name: seller_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_sellers')
+              field: seller_id
